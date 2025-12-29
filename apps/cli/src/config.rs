@@ -63,9 +63,32 @@ pub fn load_or_create() -> Result<ConfigLoad, String> {
 }
 
 fn config_dir() -> Result<PathBuf, String> {
-    let home = std::env::var("HOME").map_err(|err| format!("resolve HOME: {}", err))?;
-    Ok(PathBuf::from(home)
-        .join("Library")
-        .join("Application Support")
-        .join(CONFIG_DIR_NAME))
+    if let Ok(dir) = std::env::var("CODEX_TRACKER_CONFIG_DIR") {
+        return Ok(PathBuf::from(dir));
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        if let Ok(xdg_config_home) = std::env::var("XDG_CONFIG_HOME") {
+            return Ok(PathBuf::from(xdg_config_home).join(CONFIG_DIR_NAME));
+        }
+        if let Ok(home) = std::env::var("HOME") {
+            return Ok(PathBuf::from(home).join(".config").join(CONFIG_DIR_NAME));
+        }
+        Ok(PathBuf::from("codex-tracker-config"))
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        let home = std::env::var("HOME").map_err(|err| format!("resolve HOME: {}", err))?;
+        return Ok(PathBuf::from(home)
+            .join("Library")
+            .join("Application Support")
+            .join(CONFIG_DIR_NAME));
+    }
+
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        Err("Unsupported OS for config dir".to_string())
+    }
 }

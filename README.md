@@ -164,3 +164,62 @@ xattr -dr com.apple.quarantine "/Applications/Codex Tracker.app"
 
 If you install via Homebrew, you can also use
 `brew install --cask --no-quarantine codex-tracker-desktop`.
+
+---
+
+## Installation (Linux)
+
+Linux support is currently **CLI-only** (no desktop bundle yet).
+
+### Option 1: Build from source (recommended)
+
+Prerequisites:
+- Rust toolchain (https://rustup.rs)
+- A modern Linux distro with standard build tools
+
+```bash
+git clone https://github.com/ernest-gonzales/codex-tracker.git
+cd codex-tracker
+cargo build --release --bin codex-tracker
+./target/release/codex-tracker
+```
+
+Optional flags:
+
+```bash
+./target/release/codex-tracker --port 4567
+./target/release/codex-tracker --no-open
+```
+
+Config file (default port is saved here):
+
+```
+${XDG_CONFIG_HOME:-~/.config}/codex-tracker/config.toml
+```
+
+Data directory:
+
+```
+${XDG_DATA_HOME:-~/.local/share}/codex-tracker/
+```
+
+Environment overrides:
+
+- `CODEX_TRACKER_CONFIG_DIR` to override config path
+- `CODEX_TRACKER_DATA_DIR` to override data path
+
+Browser opening:
+
+- Uses `xdg-open` on Linux by default
+- Or set `BROWSER=firefox` (or similar) to override
+
+### Linux desktop (Tauri, build from source)
+
+Desktop builds on Linux should work once Tauri Linux prerequisites are installed.
+
+```bash
+cd apps/desktop
+cargo tauri build
+```
+
+Note: No prebuilt Linux desktop artifacts are published yet.

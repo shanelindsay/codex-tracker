@@ -25,6 +25,7 @@ Architecture must remain clean and modular, matching the current layered design:
 - Prefer explicit boundaries between CLI / HTTP / UI / app services.
 - No runtime web server for desktop; desktop continues to use Tauri IPC.
 - macOS only for CLI release (initially).
+- Linux should follow XDG paths for config/data once supported.
 
 ## Proposed structure
 
@@ -64,7 +65,8 @@ Security constraints for localhost-only:
 
 ## CLI UX and config
 
-- Config file: `~/Library/Application Support/codex-tracker/config.toml`.
+- Config file (macOS): `~/Library/Application Support/codex-tracker/config.toml`.
+- Config file (Linux): `${XDG_CONFIG_HOME:-~/.config}/codex-tracker/config.toml`.
 - `port = 3845` by default.
 - CLI options:
   - `--port <n>` overrides for current run only.

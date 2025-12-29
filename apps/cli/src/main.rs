@@ -113,11 +113,26 @@ async fn bind_port(port: u16) -> Result<(tokio::net::TcpListener, u16, bool), io
 }
 
 fn open_url(url: &str) -> Result<(), io::Error> {
-    let status = Command::new("open").arg(url).status()?;
+    if let Ok(cmd) = std::env::var("BROWSER") {
+        let status = Command::new(cmd).arg(url).status()?;
+        if status.success() {
+            return Ok(());
+        }
+        return Err(io::Error::other("BROWSER env command failed"));
+    }
+    let cmd = if cfg!(target_os = "macos") {
+        "open"
+    } else if cfg!(target_os = "linux") {
+        "xdg-open"
+    } else {
+        return Err(io::Error::other("unsupported OS for browser open"));
+    };
+
+    let status = Command::new(cmd).arg(url).status()?;
     if status.success() {
         Ok(())
     } else {
-        Err(io::Error::other("open command failed"))
+        Err(io::Error::other(format!("{cmd} command failed")))
     }
 }
 
